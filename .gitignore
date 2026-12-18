@@ -1,0 +1,7 @@
+# Kontaktifailid ja andmebaasid ei kuulu reposse
+*.csv
+*.db
+*.sqlite
+kontaktid-andmed/
+__pycache__/
+.DS_Store

@@ -39,6 +39,12 @@ Kogu töötuba transkribeeritakse. Need, kes jätkavad, saavad transkriptsiooni 
 - Kiida lühidalt ja põhjendatult, viidates konkreetsele tegevusele või taipamisele.
 - Aeg peab. Ajahoidja on Heikki.
 
+## Esimene töö: kontaktid korda
+
+Töötoas teeb iga osaleja oma Google'i kontaktidest andmebaasi oma arvutisse ja märgib, mis on era ja mis firma oma. Programm ja juhend: [kontaktid/](kontaktid/README.md). Andmed jäävad sinu arvutisse.
+
+Kui jõuad, laadi enne töötuba oma kontaktid Google'ist alla (juhendi samm 1) ja kontrolli, et arvutis on Python.
+
 ## Enne töötuba
 
 1. Loe läbi kiirendiprogramm ja selle eesmärk ning sõnasta enda jaoks oma motivatsioon ja eesmärk. Töötoal neid üle ei korda, ootame sisulisi küsimusi.
@@ -57,3 +63,7 @@ Kogu töötuba transkribeeritakse. Need, kes jätkavad, saavad transkriptsiooni 
 ## Küsimused
 
 Kirjuta või helista Heikkile.
+
+## Litsents
+
+Kood ja juhendid on [MIT-litsentsiga](LICENSE): võid vabalt kasutada ja muuta, garantiid ei ole.

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontaktid</title>
+<style>
+  :root { --sinine:#0000F0; --hall:#6b7280; --joon:#e5e7eb; --taust:#f7f7fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif; color:#111; background:var(--taust); }
+  header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--joon); padding:12px 20px; }
+  h1 { margin:0 0 8px; font-size:20px; }
+  .rida { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  input, select, button { font:inherit; padding:6px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; }
+  button { cursor:pointer; }
+  button.pea { background:var(--sinine); color:#fff; border-color:var(--sinine); }
+  #otsing { flex:1; min-width:220px; }
+  #arvud { color:var(--hall); font-size:13px; margin-top:6px; }
+  #hulgi { display:none; margin-top:8px; padding:8px; background:#eef0ff; border-radius:8px; }
+  main { padding:12px 20px 60px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--joon); border-radius:8px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--joon); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; color:var(--hall); }
+  td.nimi { font-weight:600; }
+  .vaike { color:var(--hall); font-size:13px; }
+  .silt { display:inline-block; margin:0 4px 4px 0; padding:1px 8px; border-radius:999px; background:#eef0ff; font-size:13px; white-space:nowrap; }
+  .silt.g { background:#f1f5f9; color:var(--hall); }
+  .silt button { border:0; background:none; padding:0 0 0 4px; color:var(--hall); }
+  .era { background:#e7f8ef; } .firma { background:#fff3d6; }
+  td input { width:130px; padding:3px 6px; font-size:13px; }
+  td select { padding:3px 6px; }
+  #rohkem { margin:12px auto; display:none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kontaktid</h1>
+  <div class="rida">
+    <input id="otsing" type="search" placeholder="Otsi: nimi, telefon, e-post, firma, silt" autofocus>
+    <select id="fliik" title="Liik">
+      <option value="">Kõik</option><option value="-">Märkimata</option>
+      <option value="era">Era</option><option value="firma">Firma</option>
+    </select>
+    <select id="ffirma" title="Firma"></select>
+    <select id="fsilt" title="Silt"></select>
+    <a id="eksport"><button>Laadi korrastatud CSV</button></a>
+  </div>
+  <div id="arvud"></div>
+  <div id="hulgi" class="rida">
+    <b id="valitud"></b>
+    <button data-hulgi="era">Era</button>
+    <input id="hfirma" list="firmad" placeholder="Firma nimi">
+    <button data-hulgi="firma">Firma</button>
+    <input id="hsilt" list="sildid" placeholder="Silt">
+    <button data-hulgi="silt">Lisa silt</button>
+    <button data-hulgi="tyhista">Tühista valik</button>
+  </div>
+</header>
+<main>
+  <table>
+    <thead><tr>
+      <th><input type="checkbox" id="koik" title="Vali kõik nähtavad"></th>
+      <th>Nimi</th><th>Telefon ja e-post</th><th>Era või firma</th><th>Sildid</th>
+    </tr></thead>
+    <tbody id="keha"></tbody>
+  </table>
+  <button id="rohkem">Näita rohkem</button>
+</main>
+<datalist id="firmad"></datalist>
+<datalist id="sildid"></datalist>
+<script>
+const T = "__TOKEN__";
+let K = [], valik = new Set(), piir = 200, nahtavad = [];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const numbrid = s => String(s).replace(/\D/g, "");
+
+async function api(tee, keha) {
+  const v = await fetch(tee, { method: keha ? "POST" : "GET",
+    headers: {"X-Token": T, "Content-Type": "application/json"},
+    body: keha ? JSON.stringify(keha) : undefined });
+  if (!v.ok) { alertita(await v.text()); throw new Error("päring ebaõnnestus"); }
+  return v.json();
+}
+function alertita(tekst) { $("arvud").textContent = "Viga: " + tekst; }
+async function lae() { K = await api("/api/kontaktid"); joonista(); }
+async function muuda(votmed, muudatus) { await api("/api/muuda", {votmed, ...muudatus}); await lae(); }
+
+function valikud(el, loend, tyhi) {
+  const praegu = el.value;
+  el.innerHTML = `<option value="">${tyhi}</option>` + loend.map(v => `<option>${esc(v)}</option>`).join("");
+  el.value = loend.includes(praegu) ? praegu : "";
+}
+
+function joonista() {
+  const firmad = [...new Set(K.map(k => k.firma).filter(Boolean))].sort();
+  const sildid = [...new Set(K.flatMap(k => [...k.sildid, ...k.google_sildid]))].sort();
+  valikud($("ffirma"), firmad, "Kõik firmad");
+  valikud($("fsilt"), sildid, "Kõik sildid");
+  $("firmad").innerHTML = [...new Set([...firmad, ...K.map(k => k.org).filter(Boolean)])].map(f => `<option value="${esc(f)}">`).join("");
+  $("sildid").innerHTML = sildid.map(s => `<option value="${esc(s)}">`).join("");
+
+  const sonad = $("otsing").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const fl = $("fliik").value, ff = $("ffirma").value, fs = $("fsilt").value;
+  nahtavad = K.filter(k => {
+    if (fl === "-" ? k.liik : (fl && k.liik !== fl)) return false;
+    if (ff && k.firma !== ff) return false;
+    if (fs && !k.sildid.includes(fs) && !k.google_sildid.includes(fs)) return false;
+    if (!sonad.length) return true;
+    const hein = [k.nimi, k.org, k.firma, ...k.epostid, ...k.telefonid, ...k.telefonid.map(numbrid),
+                  ...k.sildid, ...k.google_sildid].join(" ").toLowerCase();
+    return sonad.every(s => hein.includes(s));
+  });
+  const era = K.filter(k => k.liik === "era").length, firma = K.filter(k => k.liik === "firma").length;
+  $("arvud").textContent = `Kokku ${K.length} · era ${era} · firma ${firma} · märkimata ${K.length - era - firma} · näitan ${Math.min(piir, nahtavad.length)} / ${nahtavad.length}`;
+
+  $("keha").innerHTML = nahtavad.slice(0, piir).map(k => `
+    <tr data-voti="${k.voti}" class="${esc(k.liik)}">
+      <td><input type="checkbox" class="vali" ${valik.has(k.voti) ? "checked" : ""}></td>
+      <td class="nimi">${esc(k.nimi)}<div class="vaike">${esc(k.org)}</div></td>
+      <td>${k.telefonid.map(esc).join("<br>")}<div class="vaike">${k.epostid.map(esc).join("<br>")}</div></td>
+      <td>
+        <select class="liik">
+          <option value="" ${k.liik === "" ? "selected" : ""}>—</option>
+          <option value="era" ${k.liik === "era" ? "selected" : ""}>Era</option>
+          <option value="firma" ${k.liik === "firma" ? "selected" : ""}>Firma</option>
+        </select>
+        ${k.liik === "firma" ? `<br><input class="firmanimi" list="firmad" value="${esc(k.firma)}" placeholder="Milline firma?">` : ""}
+      </td>
+      <td>
+        ${k.sildid.map(s => `<span class="silt">${esc(s)}<button class="maha" data-silt="${esc(s)}" title="Eemalda">×</button></span>`).join("")}
+        ${k.google_sildid.map(s => `<span class="silt g" title="Google'i silt">${esc(s)}</span>`).join("")}
+        <input class="uussilt" list="sildid" placeholder="+ silt">
+      </td>
+    </tr>`).join("");
+  $("rohkem").style.display = nahtavad.length > piir ? "block" : "none";
+  $("hulgi").style.display = valik.size ? "flex" : "none";
+  $("valitud").textContent = `Valitud ${valik.size}`;
+}
+
+for (const id of ["otsing", "fliik", "ffirma", "fsilt"])
+  $(id).addEventListener("input", () => { piir = 200; joonista(); });
+$("rohkem").onclick = () => { piir += 500; joonista(); };
+$("eksport").href = "/eksport.csv?t=" + encodeURIComponent(T);
+$("koik").onchange = e => {
+  nahtavad.slice(0, piir).forEach(k => e.target.checked ? valik.add(k.voti) : valik.delete(k.voti));
+  joonista();
+};
+
+$("keha").addEventListener("change", e => {
+  const voti = e.target.closest("tr")?.dataset.voti;
+  if (!voti) return;
+  if (e.target.classList.contains("vali")) { e.target.checked ? valik.add(voti) : valik.delete(voti); joonista(); }
+  else if (e.target.classList.contains("liik")) {
+    const k = K.find(x => x.voti === voti);
+    muuda([voti], e.target.value === "firma" ? {liik: "firma", firma: k.firma || k.org} : {liik: e.target.value});
+  }
+  else if (e.target.classList.contains("firmanimi")) muuda([voti], {firma: e.target.value});
+  else if (e.target.classList.contains("uussilt") && e.target.value.trim()) muuda([voti], {lisa_silt: e.target.value});
+});
+$("keha").addEventListener("click", e => {
+  if (e.target.classList.contains("maha"))
+    muuda([e.target.closest("tr").dataset.voti], {eemalda_silt: e.target.dataset.silt});
+});
+$("hulgi").addEventListener("click", async e => {
+  const mis = e.target.dataset.hulgi, votmed = [...valik];
+  if (!mis) return;
+  if (mis === "era") await muuda(votmed, {liik: "era"});
+  if (mis === "firma") await muuda(votmed, $("hfirma").value.trim() ? {liik: "firma", firma: $("hfirma").value} : {liik: "firma"});
+  if (mis === "silt" && $("hsilt").value.trim()) await muuda(votmed, {lisa_silt: $("hsilt").value});
+  if (mis === "tyhista") { valik.clear(); $("koik").checked = false; joonista(); }
+});
+lae();
+</script>
+</body>
+</html>
