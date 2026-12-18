@@ -17,25 +17,33 @@ Kui sul on mitu Google'i kontot (era ja töö), tee sama mõlemaga ja nimeta fai
 
 ## 2. Laadi programm alla
 
-Selle repo avalehel: roheline nupp **Code** → **Download ZIP**. Paki lahti.
+Selle repo avalehel: roheline nupp **Code** → **Download ZIP**. Paki fail lahti allalaadimiste kaustas. Tekib kaust `testkiirendi-main`.
 
 ## 3. Käivita
 
-Ava terminal (Macis Terminal, Windowsis PowerShell) ja mine lahti pakitud kausta alamkausta `kontaktid`.
+Ava terminal (Macis rakendus Terminal, Windowsis PowerShell). Kopeeri kaks rida ükshaaval ja vajuta kummagi järel Enter. Esimene rida viib programmi kausta, teine käivitab selle.
 
 Mac ja Linux:
 
 ```
+cd ~/Downloads/testkiirendi-main/kontaktid
 python3 kontaktid.py ~/Downloads/contacts.csv
 ```
 
-Windows:
+Windows (PowerShell):
 
 ```
-py kontaktid.py %USERPROFILE%\Downloads\contacts.csv
+cd $HOME\Downloads\testkiirendi-main\kontaktid
+py kontaktid.py $HOME\Downloads\contacts.csv
 ```
 
-Brauseris avaneb leht sinu kontaktidega. Kui ei avane, kopeeri terminalist rida, mis algab `http://127.0.0.1`.
+Brauseris avaneb leht sinu kontaktidega. Kui ei avane, kopeeri terminalist rida, mis algab `http://127.0.0.1`. Terminali aken peab jääma lahti, kuni lehte kasutad.
+
+Kui midagi läheb valesti:
+
+- **`can't open file ... kontaktid.py`**: terminal ei ole programmi kaustas. Tee esimene rida (`cd ...`) uuesti. Windowsis pakib lahtipakkimine kausta vahel kahekordselt; siis on tee `testkiirendi-main\testkiirendi-main\kontaktid`.
+- **`Faili ei leitud`**: kontaktifail on teise nimega või teises kohas. Kirjuta `contacts.csv` asemele faili õige nimi. Kõige lihtsam on fail hiirega terminali aknasse lohistada, siis tuleb tee ise.
+- **Kasutad Git'i?** Siis sobib ka `git clone https://github.com/hv-tec/testkiirendi.git` ja edasi sama kahe reaga, kaustast `testkiirendi/kontaktid`.
 
 Kui Pythonit ei ole: Macis pakub `python3` esimesel käivitamisel paigaldust ise, Windowsis laadi see alla aadressilt [python.org/downloads](https://www.python.org/downloads/).
 
@@ -52,6 +60,7 @@ Avaneb tabel, mis käitub nagu arvutustabel:
 - **Sildid vasakul:** klõps näitab selle sildiga ridu, pliiats nimetab sildi ümber või liidab teisega.
 - **Lahtris muutmine:** topeltklõps eesnimel, perenimel, firmal või ametil.
 - **Võta tagasi:** nupp või Cmd+Z (Ctrl+Z).
+- **Hele või tume vaade:** nupp üleval paremal, valik jääb meelde.
 
 Soovitus: vali ülalt **Otsustamata (Kuhu tühi)** ja tee see tühjaks.
 
