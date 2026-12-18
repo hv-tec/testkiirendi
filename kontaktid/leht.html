@@ -30,6 +30,15 @@
   td input { width:130px; padding:3px 6px; font-size:13px; }
   td select { padding:3px 6px; }
   #rohkem { margin:12px auto; display:none; }
+  a { color:var(--sinine); }
+  :root[data-teema=dark] { color-scheme:dark; --sinine:#8fa2ff; --hall:#9aa3b2; --joon:#2e3440; --taust:#14171c; }
+  [data-teema=dark] body { color:#e6e9ee; }
+  [data-teema=dark] header, [data-teema=dark] table, [data-teema=dark] input, [data-teema=dark] select, [data-teema=dark] button { background:#1c2027; color:#e6e9ee; border-color:#3a4150; }
+  [data-teema=dark] button.pea { background:#3b4fe0; }
+  [data-teema=dark] #hulgi, [data-teema=dark] .silt { background:#262c4a; }
+  [data-teema=dark] .silt.g { background:#262b33; }
+  [data-teema=dark] .silt button { background:none; }
+  [data-teema=dark] tr.era { background:#16301f; } [data-teema=dark] tr.firma { background:#3a2f12; }
 </style>
 </head>
 <body>
@@ -45,6 +54,7 @@
     <select id="fsilt" title="Silt"></select>
     <a id="eksport"><button>Laadi korrastatud CSV</button></a>
     <a id="tabel">Tabelivaade</a>
+    <button type="button" id="teema">Tume vaade</button>
   </div>
   <div id="arvud"></div>
   <div id="hulgi" class="rida">
@@ -193,6 +203,12 @@ $("hulgi").addEventListener("click", async e => {
   if (mis === "silt" && $("hsilt").value.trim()) await muuda(votmed, {lisa_silt: $("hsilt").value});
   if (mis === "tyhista") { valik.clear(); $("koik").checked = false; joonista(); }
 });
+// hele/tume vaade: vaikimisi arvuti seade järgi, nupp vahetab ja jätab meelde
+const teemaNupp=document.getElementById("teema");
+function seaTeema(t){document.documentElement.dataset.teema=t;teemaNupp.textContent=t==="dark"?"Hele vaade":"Tume vaade"}
+let teema=null;try{teema=localStorage.getItem("kontaktid-teema")}catch(e){}
+seaTeema(teema==="dark"||teema==="light"?teema:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+teemaNupp.addEventListener("click",()=>{const t=document.documentElement.dataset.teema==="dark"?"light":"dark";seaTeema(t);try{localStorage.setItem("kontaktid-teema",t)}catch(e){}});
 lae();
 </script>
 </body>

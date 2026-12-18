@@ -4,7 +4,7 @@
 <style>
 :root{--bg:#f6f7f5;--pind:#fff;--tekst:#1c2422;--tuhm:#5d6a66;--joon:#dde2df;--rohk:#0f6b5c;--valik:#e2f2ee;--hoiat:#a4500a;--viga:#b3261e;--kiip:#eef1ef;
  --font:system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141917;--pind:#1c2321;--tekst:#e6ece9;--tuhm:#9aa8a3;--joon:#2e3835;--rohk:#58c2ad;--valik:#1f3a34;--hoiat:#e0a25a;--viga:#f2847c;--kiip:#28322f}}
+:root[data-teema=dark]{color-scheme:dark;--bg:#141917;--pind:#1c2321;--tekst:#e6ece9;--tuhm:#9aa8a3;--joon:#2e3835;--rohk:#58c2ad;--valik:#1f3a34;--hoiat:#e0a25a;--viga:#f2847c;--kiip:#28322f}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--tekst);font:13px/1.3 var(--font);display:flex;flex-direction:column}
@@ -79,6 +79,7 @@ input.lahter{width:100%;min-width:110px;padding:1px 4px}
 <button type="button" id="tagasi" disabled>Võta tagasi</button>
 <a id="eksport"><button type="button">Laadi korrastatud CSV</button></a>
 <a id="lihtne">Lihtne vaade</a>
+<button type="button" id="teema">Tume vaade</button>
 <span id="loend"></span></div>
 </header>
 <main>
@@ -264,6 +265,12 @@ function veerud(){
 $("veerukast").addEventListener("change",e=>{const k=e.target.dataset.k;e.target.checked?peidetud.delete(k):peidetud.add(k);veerud()});
 
 // ---------- algus ----------
+// hele/tume vaade: vaikimisi arvuti seade järgi, nupp vahetab ja jätab meelde
+const teemaNupp=document.getElementById("teema");
+function seaTeema(t){document.documentElement.dataset.teema=t;teemaNupp.textContent=t==="dark"?"Hele vaade":"Tume vaade"}
+let teema=null;try{teema=localStorage.getItem("kontaktid-teema")}catch(e){}
+seaTeema(teema==="dark"||teema==="light"?teema:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+teemaNupp.addEventListener("click",()=>{const t=document.documentElement.dataset.teema==="dark"?"light":"dark";seaTeema(t);try{localStorage.setItem("kontaktid-teema",t)}catch(e){}});
 try{const p=JSON.parse(localStorage.getItem("kontaktid-veerud"));if(Array.isArray(p))peidetud=new Set(p.filter(k=>COLS.some(c=>c.k===k)))}catch(e){}
 $("pead").innerHTML='<th><input type="checkbox" id="koik" aria-label="Vali kõik nähtavad read"></th>'+COLS.map(c=>'<th class="c-'+c.k+'" data-k="'+c.k+'" title="Klõps sordib">'+c.t+"</th>").join("");
 $("filtrid").innerHTML="<th></th>"+COLS.map(c=>'<th class="c-'+c.k+'"><input type="text" data-k="'+c.k+'" aria-label="Filter: '+c.t+'" placeholder="filter"></th>').join("");
