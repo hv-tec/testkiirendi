@@ -22,11 +22,12 @@ Kogu töötuba transkribeeritakse. Need, kes jätkavad, saavad transkriptsiooni 
 
 | Aeg | Mida teeme |
 |---|---|
-| 10.00–10.15 | Tutvumine ja kohtumise reeglid |
-| 10.15–10.45 | Heikki: teise aju kogemus ja oma andmete kvaliteet |
-| 10.45–11.30 | Tehniline ettevalmistus: Google Workspace, era- ja ettevõtte kontode lahutamine, TAIP.tech ligipääs |
-| 11.30–11.40 | Paus |
-| 11.40–12.25 | Esimene töö: oma kontaktide puhastamine oma arvutis |
+| 10.00–10.20 | Kohtumise reeglid ja sisulised küsimused kiirendiprogrammi kohta |
+| 10.20–10.40 | Partnerid räägivad ise, miks nad on töötoas ja millist rolli nad kiirendis näevad |
+| 10.40–11.05 | Heikki: teise aju kogemus ja tehniline töövoog |
+| 11.05–11.40 | Tehniline ettevalmistus: Google Workspace, era- ja ettevõtte kontode lahutamine, TAIP.tech ligipääs |
+| 11.40–11.50 | Paus |
+| 11.50–12.25 | Esimene töö: oma kontaktide puhastamine oma arvutis |
 | 12.25–12.35 | Paus |
 | 12.35–13.00 | Tiimide esitlused (4 slaidi), taseme määratlemine ja järgmised sammud |
 
@@ -40,11 +41,12 @@ Kogu töötuba transkribeeritakse. Need, kes jätkavad, saavad transkriptsiooni 
 
 ## Enne töötuba
 
-1. Läbi sissejuhatav vestlus aadressil [app.taip.tech/kiirendi](https://app.taip.tech/kiirendi) (logi sisse oma Google'i kontoga).
-2. Kontrolli, et pääsed arvutist ligi oma Google'i kontole ja selle kontaktidele.
-3. Pane kirja, millised kontod ja teenused on sul isiklikud ja millised ettevõtte omad.
-4. Kui sul Google Workspace'i veel ei ole, seadistame selle töötoa tehnilises osas.
-5. Iga tiim valmistab töötoaks ette 4 slaidi: probleem, lahendus, ICP, ärimudel.
+1. Loe läbi kiirendiprogramm ja selle eesmärk ning sõnasta enda jaoks oma motivatsioon ja eesmärk. Töötoal neid üle ei korda, ootame sisulisi küsimusi.
+2. Läbi sissejuhatav vestlus aadressil [app.taip.tech/kiirendi](https://app.taip.tech/kiirendi) (logi sisse oma Google'i kontoga).
+3. Kontrolli, et pääsed arvutist ligi oma Google'i kontole ja selle kontaktidele.
+4. Pane kirja, millised kontod ja teenused on sul isiklikud ja millised ettevõtte omad.
+5. Kui sul Google Workspace'i veel ei ole, seadistame selle töötoa tehnilises osas.
+6. Iga tiim valmistab töötoaks ette 4 slaidi: probleem, lahendus, ICP, ärimudel.
 
 ## Pärast töötuba
 
