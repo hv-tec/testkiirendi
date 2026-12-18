@@ -43,13 +43,19 @@ Järgmine kord piisab käsust ilma failita (`python3 kontaktid.py`). Kui laadid 
 
 ## 4. Korrasta
 
-- **Otsing** leiab nime, telefoni, e-posti, firma ja sildi järgi. Mitu sõna kitsendavad tulemust.
-- **Era või firma:** vali iga kontakti real. Firma puhul kirjuta, milline firma.
-- **Sildid:** kirjuta lahtrisse „+ silt“ ja vajuta Enter. Hallid sildid tulid Google'ist kaasa.
-- **Mitu korraga:** märgi kastid (või „vali kõik nähtavad“) ja kasuta ülal ilmuvat riba.
-- **Filtrid:** näita ainult märkimata kontakte, ühte firmat või ühte silti.
+Avaneb tabel, mis käitub nagu arvutustabel:
 
-Soovitus: alusta filtrist **Märkimata** ja tee see tühjaks.
+- **Otsing** otsib kõigist veergudest. Iga veeru pealkirja all on oma **filter**: `tekst` sisaldab, `!tekst` ei sisalda, `=tekst` täpselt, `-` tühi, `*` täidetud, `a|b` üks või teine.
+- **Veeru pealkiri** reastab. Nupust **Veerud** saad veerge peita.
+- **Valimine:** märgi kastid (Shift + klõps valib vahemiku) või „vali kõik nähtavad“. Valik jääb alles ka siis, kui filtrit muudad.
+- **Alumine riba** muudab kõiki valitud ridu korraga: lisa või eemalda silt, määra **Kuhu** (era, firma, mõlemad, kustutada) ja **milline firma**, muuda firmat või ametit.
+- **Sildid vasakul:** klõps näitab selle sildiga ridu, pliiats nimetab sildi ümber või liidab teisega.
+- **Lahtris muutmine:** topeltklõps eesnimel, perenimel, firmal või ametil.
+- **Võta tagasi:** nupp või Cmd+Z (Ctrl+Z).
+
+Soovitus: vali ülalt **Otsustamata (Kuhu tühi)** ja tee see tühjaks.
+
+Kui tabel tundub liiga tihe, on üleval link **Lihtne vaade**: sama andmebaas, vähem nuppe.
 
 ## 5. Mis edasi
 

@@ -44,6 +44,7 @@
     <select id="ffirma" title="Firma"></select>
     <select id="fsilt" title="Silt"></select>
     <a id="eksport"><button>Laadi korrastatud CSV</button></a>
+    <a id="tabel">Tabelivaade</a>
   </div>
   <div id="arvud"></div>
   <div id="hulgi" class="rida">
@@ -83,8 +84,27 @@ async function api(tee, keha) {
   return v.json();
 }
 function alertita(tekst) { $("arvud").textContent = "Viga: " + tekst; }
-async function lae() { K = await api("/api/kontaktid"); joonista(); }
-async function muuda(votmed, muudatus) { await api("/api/muuda", {votmed, ...muudatus}); await lae(); }
+async function lae() {
+  const d = await api("/api/kontaktid");
+  K = d.map(a => { const x = a.seis || {}, v = {...a.v, ...(x.m || {})};
+    return {voti: a.voti, nimi: (v.ees + " " + v.pere).trim() || v.firma, org: v.firma,
+      telefonid: v.tel ? v.tel.split(", ") : [], epostid: v.epost ? v.epost.split(", ") : [],
+      liik: x.k || "", firma: x.kf || "", sildid: Array.isArray(x.s) ? x.s : a.gs, google_sildid: [], m: x.m || {}}; });
+  joonista();
+}
+// Muudatus arvutatakse siin ja salvestatakse andmebaasi sinu arvutis (sama, mida kasutab tabelivaade).
+async function muuda(votmed, mu) {
+  const koik = new Map(K.map(k => [k.voti, k])), read = {};
+  for (const v of votmed) { const k = koik.get(v); if (!k) continue;
+    const liik = "liik" in mu ? mu.liik : k.liik;
+    let firma = "firma" in mu ? String(mu.firma).trim() : k.firma, s = [...k.sildid];
+    if (liik !== "firma" && liik !== "mõlemad") firma = "";
+    const lisa = (mu.lisa_silt || "").trim();
+    if (lisa && !s.includes(lisa)) s.push(lisa);
+    if (mu.eemalda_silt) s = s.filter(x => x !== mu.eemalda_silt);
+    read[v] = {s, k: liik, kf: firma, m: k.m}; }
+  await api("/api/salvesta", {read}); await lae();
+}
 
 function valikud(el, loend, tyhi) {
   const praegu = el.value;
@@ -124,8 +144,10 @@ function joonista() {
           <option value="" ${k.liik === "" ? "selected" : ""}>—</option>
           <option value="era" ${k.liik === "era" ? "selected" : ""}>Era</option>
           <option value="firma" ${k.liik === "firma" ? "selected" : ""}>Firma</option>
+          <option value="mõlemad" ${k.liik === "mõlemad" ? "selected" : ""}>Mõlemad</option>
+          <option value="kustutada" ${k.liik === "kustutada" ? "selected" : ""}>Kustutada</option>
         </select>
-        ${k.liik === "firma" ? `<br><input class="firmanimi" list="firmad" value="${esc(k.firma)}" placeholder="Milline firma?">` : ""}
+        ${k.liik === "firma" || k.liik === "mõlemad" ? `<br><input class="firmanimi" list="firmad" value="${esc(k.firma)}" placeholder="Milline firma?">` : ""}
       </td>
       <td>
         ${k.sildid.map(s => `<span class="silt">${esc(s)}<button class="maha" data-silt="${esc(s)}" title="Eemalda">×</button></span>`).join("")}
@@ -142,6 +164,7 @@ for (const id of ["otsing", "fliik", "ffirma", "fsilt"])
   $(id).addEventListener("input", () => { piir = 200; joonista(); });
 $("rohkem").onclick = () => { piir += 500; joonista(); };
 $("eksport").href = "/eksport.csv?t=" + encodeURIComponent(T);
+$("tabel").href = "/?t=" + encodeURIComponent(T);
 $("koik").onchange = e => {
   nahtavad.slice(0, piir).forEach(k => e.target.checked ? valik.add(k.voti) : valik.delete(k.voti));
   joonista();
@@ -153,7 +176,7 @@ $("keha").addEventListener("change", e => {
   if (e.target.classList.contains("vali")) { e.target.checked ? valik.add(voti) : valik.delete(voti); joonista(); }
   else if (e.target.classList.contains("liik")) {
     const k = K.find(x => x.voti === voti);
-    muuda([voti], e.target.value === "firma" ? {liik: "firma", firma: k.firma || k.org} : {liik: e.target.value});
+    muuda([voti], e.target.value === "firma" || e.target.value === "mõlemad" ? {liik: e.target.value, firma: k.firma || k.org} : {liik: e.target.value});
   }
   else if (e.target.classList.contains("firmanimi")) muuda([voti], {firma: e.target.value});
   else if (e.target.classList.contains("uussilt") && e.target.value.trim()) muuda([voti], {lisa_silt: e.target.value});

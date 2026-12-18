@@ -3,7 +3,7 @@
 
 Loeb Google Contactsist alla laaditud CSV-faili, teeb sellest andmebaasi sinu
 arvutisse ja avab brauseris lehe, kus saad kontakte otsida, filtreerida,
-sildistada ning märkida, kas kontakt on era või firma oma.
+sildistada ning märkida, kas kontakt on era või firma oma ja milline firma.
 
 Kasutus:
     python3 kontaktid.py contacts.csv     (Windowsis: py kontaktid.py contacts.csv)
@@ -28,21 +28,23 @@ from urllib.parse import parse_qs, urlparse
 
 KAUST = Path(os.environ.get("KONTAKTID_KAUST") or Path.home() / "kontaktid-andmed")
 BAAS = KAUST / "kontaktid.db"
-LEHT = Path(__file__).with_name("leht.html")
+LEHED = {"/": "tabel.html", "/lihtne": "leht.html"}
 TOKEN = secrets.token_urlsafe(16)
 ERALDAJA = " ::: "
+
+
+VALJAD = ("ees", "pere", "firma", "amet", "epost", "tel", "spv", "markus")
 
 
 def baas():
     KAUST.mkdir(parents=True, exist_ok=True)
     yhendus = sqlite3.connect(BAAS)
     yhendus.row_factory = sqlite3.Row
+    # alg = Google'ist tulnud seis (ei muutu), seis = sinu muudatused lehel
     yhendus.execute(
-        """CREATE TABLE IF NOT EXISTS kontaktid (
-            voti TEXT PRIMARY KEY, nimi TEXT, telefonid TEXT, epostid TEXT, org TEXT,
-            google_sildid TEXT, toores TEXT,
-            liik TEXT DEFAULT '', firma TEXT DEFAULT '', sildid TEXT DEFAULT '[]',
-            muudetud TEXT)"""
+        """CREATE TABLE IF NOT EXISTS kontakt (
+            voti TEXT PRIMARY KEY, jrk INTEGER, alg TEXT, google_sildid TEXT, toores TEXT,
+            seis TEXT, muudetud TEXT)"""
     )
     return yhendus
 
@@ -60,6 +62,13 @@ def mitu(rida, eesliide):
     return leitud
 
 
+def esimene(rida, *veerud):
+    for veerg in veerud:
+        if (rida.get(veerg) or "").strip():
+            return rida[veerg].strip()
+    return ""
+
+
 def loe_csv(tee):
     """Google Contactsi CSV (nii uus kui vana veerunimedega kuju) -> kontaktide loend."""
     with open(tee, newline="", encoding="utf-8-sig") as fail:
@@ -68,94 +77,94 @@ def loe_csv(tee):
     for rida in read:
         telefonid = mitu(rida, "Phone")
         epostid = [e.lower() for e in mitu(rida, "E-mail")]
-        org = rida.get("Organization Name") or rida.get("Organization 1 - Name") or ""
-        osad = [rida.get(v) or "" for v in ("First Name", "Middle Name", "Last Name")]
-        if not any(osad):
-            osad = [rida.get(v) or "" for v in ("Given Name", "Additional Name", "Family Name")]
-        nimi = " ".join(o.strip() for o in osad if o.strip()) or (rida.get("Name") or "").strip()
-        nimi = nimi or org or (epostid[0] if epostid else "") or (telefonid[0] if telefonid else "")
-        if not nimi:
+        ees = " ".join(x for x in (esimene(rida, "First Name", "Given Name"),
+                                   esimene(rida, "Middle Name", "Additional Name")) if x)
+        pere = esimene(rida, "Last Name", "Family Name")
+        if not ees and not pere and esimene(rida, "Name"):
+            ees, _, pere = esimene(rida, "Name").rpartition(" ")
+            if not ees:
+                ees, pere = pere, ""
+        firma = esimene(rida, "Organization Name", "Organization 1 - Name")
+        if not (ees or pere or firma or epostid or telefonid):
             continue
-        sildid = tykid(rida.get("Labels") or rida.get("Group Membership"))
-        sildid = [s.lstrip("* ").strip() for s in sildid]
-        sildid = [s for s in sildid if s and s != "myContacts"]
-        alus = "|".join([nimi.lower()] + sorted(epostid) + sorted(telefonid))
+        sildid = [s.lstrip("* ").strip() for s in tykid(rida.get("Labels") or rida.get("Group Membership"))]
+        sildid = sorted({s for s in sildid if s and s != "myContacts"})
+        alg = {"ees": ees, "pere": pere, "firma": firma,
+               "amet": esimene(rida, "Organization Title", "Organization 1 - Title"),
+               "epost": ", ".join(epostid), "tel": ", ".join(telefonid),
+               "spv": esimene(rida, "Birthday"), "markus": esimene(rida, "Notes")}
+        alus = "|".join([f"{ees} {pere}".strip().lower() or firma.lower()] + sorted(epostid) + sorted(telefonid))
         voti = hashlib.sha1(alus.encode("utf-8")).hexdigest()[:16]
-        kontaktid[voti] = (voti, nimi, json.dumps(telefonid), json.dumps(epostid), org.strip(),
-                           json.dumps(sildid), json.dumps(rida, ensure_ascii=False))
+        kontaktid[voti] = (voti, json.dumps(alg, ensure_ascii=False),
+                           json.dumps(sildid, ensure_ascii=False), json.dumps(rida, ensure_ascii=False))
     return list(kontaktid.values()), len(read)
 
 
 def impordi(tee):
     kontaktid, ridu = loe_csv(tee)
     yhendus = baas()
-    enne = yhendus.execute("SELECT COUNT(*) FROM kontaktid").fetchone()[0]
-    # Uuesti laadimisel jäävad sinu märgitud liik, firma ja sildid alles.
-    yhendus.executemany(
-        """INSERT INTO kontaktid (voti, nimi, telefonid, epostid, org, google_sildid, toores)
-           VALUES (?,?,?,?,?,?,?)
-           ON CONFLICT(voti) DO UPDATE SET nimi=excluded.nimi, telefonid=excluded.telefonid,
-             epostid=excluded.epostid, org=excluded.org, google_sildid=excluded.google_sildid,
-             toores=excluded.toores""",
-        kontaktid,
-    )
+    enne = yhendus.execute("SELECT COUNT(*) FROM kontakt").fetchone()[0]
+    jrk = yhendus.execute("SELECT COALESCE(MAX(jrk), 0) FROM kontakt").fetchone()[0]
+    # Uuesti laadimisel jäävad sinu muudatused (veerg seis) ja rea number alles.
+    for voti, alg, sildid, toores in kontaktid:
+        if yhendus.execute("SELECT 1 FROM kontakt WHERE voti=?", (voti,)).fetchone():
+            yhendus.execute("UPDATE kontakt SET alg=?, google_sildid=?, toores=? WHERE voti=?",
+                            (alg, sildid, toores, voti))
+        else:
+            jrk += 1
+            yhendus.execute("INSERT INTO kontakt (voti, jrk, alg, google_sildid, toores) VALUES (?,?,?,?,?)",
+                            (voti, jrk, alg, sildid, toores))
     yhendus.commit()
-    parast = yhendus.execute("SELECT COUNT(*) FROM kontaktid").fetchone()[0]
+    parast = yhendus.execute("SELECT COUNT(*) FROM kontakt").fetchone()[0]
     yhendus.close()
     print(f"Failis {ridu} rida, andmebaasis nüüd {parast} kontakti (uusi {parast - enne}).")
 
 
 def koik():
     yhendus = baas()
-    read = yhendus.execute(
-        "SELECT voti, nimi, telefonid, epostid, org, google_sildid, liik, firma, sildid "
-        "FROM kontaktid ORDER BY nimi COLLATE NOCASE").fetchall()
+    read = yhendus.execute("SELECT voti, jrk, alg, google_sildid, seis FROM kontakt ORDER BY jrk").fetchall()
     yhendus.close()
-    valjund = []
-    for r in read:
-        k = dict(r)
-        for vali in ("telefonid", "epostid", "google_sildid", "sildid"):
-            k[vali] = json.loads(k[vali] or "[]")
-        valjund.append(k)
-    return valjund
+    return [{"voti": r["voti"], "nr": r["jrk"], "v": json.loads(r["alg"]),
+             "gs": json.loads(r["google_sildid"] or "[]"),
+             "seis": json.loads(r["seis"]) if r["seis"] else None} for r in read]
 
 
-def muuda(keha):
-    votmed = [str(v) for v in keha.get("votmed", [])][:20000]
+def puhas_seis(x):
+    """Lehelt tulnud rea seis: s = sildid, k = kuhu, kf = milline firma, m = muudetud lahtrid."""
+    if not isinstance(x, dict):
+        return None
+    m = x.get("m") if isinstance(x.get("m"), dict) else {}
+    return {"s": [str(s)[:60] for s in x.get("s", []) if str(s).strip()][:50],
+            "k": x.get("k") if x.get("k") in ("era", "firma", "mõlemad", "kustutada") else "",
+            "kf": str(x.get("kf") or "")[:200],
+            "m": {v: str(m[v])[:500] for v in ("ees", "pere", "firma", "amet") if v in m}}
+
+
+def salvesta(keha):
     yhendus = baas()
     nyyd = datetime.now().isoformat(timespec="seconds")
-    for voti in votmed:
-        rida = yhendus.execute("SELECT liik, firma, sildid FROM kontaktid WHERE voti=?", (voti,)).fetchone()
-        if not rida:
-            continue
-        liik, firma, sildid = rida["liik"], rida["firma"], json.loads(rida["sildid"] or "[]")
-        if keha.get("liik") in ("", "era", "firma"):
-            liik = keha["liik"]
-        if "firma" in keha:
-            firma = str(keha["firma"]).strip()[:200]
-        if liik != "firma":
-            firma = ""
-        lisa = str(keha.get("lisa_silt") or "").strip()[:60]
-        if lisa and lisa not in sildid:
-            sildid.append(lisa)
-        if keha.get("eemalda_silt") in sildid:
-            sildid.remove(keha["eemalda_silt"])
-        yhendus.execute("UPDATE kontaktid SET liik=?, firma=?, sildid=?, muudetud=? WHERE voti=?",
-                        (liik, firma, json.dumps(sildid, ensure_ascii=False), nyyd, voti))
+    arv = 0
+    for voti, x in (keha.get("read") or {}).items():
+        seis = puhas_seis(x)
+        tekst = json.dumps(seis, ensure_ascii=False) if seis else None
+        arv += yhendus.execute("UPDATE kontakt SET seis=?, muudetud=? WHERE voti=?",
+                               (tekst, nyyd, str(voti))).rowcount
     yhendus.commit()
     yhendus.close()
-    return {"ok": True, "muudetud": len(votmed)}
+    return {"ok": True, "salvestatud": arv}
 
 
 def eksport():
     puhver = io.StringIO()
     kirjutaja = csv.writer(puhver)
-    kirjutaja.writerow(["Nimi", "Telefonid", "E-postid", "Organisatsioon", "Google'i sildid",
-                        "Liik", "Firma", "Minu sildid"])
+    kirjutaja.writerow(["Nr", "Eesnimi", "Perenimi", "Firma", "Amet", "E-post", "Telefon", "Sünnipäev",
+                        "Sildid", "Kuhu", "Milline firma", "Märkus"])
     for k in koik():
-        kirjutaja.writerow([k["nimi"], ERALDAJA.join(k["telefonid"]), ERALDAJA.join(k["epostid"]),
-                            k["org"], ERALDAJA.join(k["google_sildid"]), k["liik"], k["firma"],
-                            ERALDAJA.join(k["sildid"])])
+        v, seis = dict(k["v"]), k["seis"] or {}
+        v.update(seis.get("m") or {})
+        sildid = seis["s"] if "s" in seis else k["gs"]
+        kirjutaja.writerow([k["nr"], v["ees"], v["pere"], v["firma"], v["amet"], v["epost"], v["tel"],
+                            v["spv"], ERALDAJA.join(sildid), seis.get("k", ""), seis.get("kf", ""), v["markus"]])
     return "﻿" + puhver.getvalue()
 
 
@@ -187,8 +196,8 @@ class Paring(BaseHTTPRequestHandler):
         if not self.lubatud(paring):
             return self.vasta(403, "Keelatud. Ava leht aadressilt, mille programm terminali kirjutas.",
                               "text/plain; charset=utf-8")
-        if paring.path == "/":
-            leht = LEHT.read_text(encoding="utf-8").replace("__TOKEN__", TOKEN)
+        if paring.path in LEHED:
+            leht = Path(__file__).with_name(LEHED[paring.path]).read_text(encoding="utf-8").replace("__TOKEN__", TOKEN)
             return self.vasta(200, leht, "text/html; charset=utf-8")
         if paring.path == "/api/kontaktid":
             return self.vasta(200, json.dumps(koik(), ensure_ascii=False))
@@ -201,12 +210,12 @@ class Paring(BaseHTTPRequestHandler):
         paring = urlparse(self.path)
         if not self.lubatud(paring) or not self.headers.get("X-Token"):
             return self.vasta(403, "Keelatud", "text/plain; charset=utf-8")
-        if paring.path != "/api/muuda":
+        if paring.path != "/api/salvesta":
             return self.vasta(404, "Ei leitud", "text/plain; charset=utf-8")
         try:
             pikkus = int(self.headers.get("Content-Length") or 0)
             keha = json.loads(self.rfile.read(pikkus).decode("utf-8"))
-            self.vasta(200, json.dumps(muuda(keha)))
+            self.vasta(200, json.dumps(salvesta(keha)))
         except (ValueError, KeyError, TypeError) as viga:
             self.vasta(400, f"Vigane päring: {viga}", "text/plain; charset=utf-8")
 

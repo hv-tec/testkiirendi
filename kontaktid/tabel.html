@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontaktide koondtabel</title>
+<style>
+:root{--bg:#f6f7f5;--pind:#fff;--tekst:#1c2422;--tuhm:#5d6a66;--joon:#dde2df;--rohk:#0f6b5c;--valik:#e2f2ee;--hoiat:#a4500a;--viga:#b3261e;--kiip:#eef1ef;
+ --font:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141917;--pind:#1c2321;--tekst:#e6ece9;--tuhm:#9aa8a3;--joon:#2e3835;--rohk:#58c2ad;--valik:#1f3a34;--hoiat:#e0a25a;--viga:#f2847c;--kiip:#28322f}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tekst);font:13px/1.3 var(--font);display:flex;flex-direction:column}
+header{padding:8px 12px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--joon)}
+h1{font-size:16px;margin:0}
+a{color:var(--rohk)}
+.riba{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+input[type=search],input[type=text],select{font:inherit;padding:4px 7px;border:1px solid var(--joon);border-radius:6px;background:var(--pind);color:var(--tekst);min-width:0}
+#otsi{flex:1;min-width:160px}
+button{font:inherit;padding:4px 9px;border-radius:6px;border:1px solid var(--joon);background:var(--pind);color:var(--tekst);cursor:pointer}
+button.p{background:var(--rohk);border-color:var(--rohk);color:var(--pind);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{background:var(--valik);border-color:var(--rohk)}
+#olek{color:var(--tuhm)}#olek.v{color:var(--viga);font-weight:600}
+main{flex:1;display:flex;min-height:0}
+aside{width:230px;flex:none;overflow:auto;border-right:1px solid var(--joon);padding:8px;background:var(--pind)}
+aside[hidden]{display:none}
+aside h2{font-size:13px;margin:0 0 6px}
+.sr{display:flex;gap:4px;align-items:center;padding:1px 0}
+.sr button.nimi{flex:1;text-align:left;border:0;background:none;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr button.nimi:hover,.sr.a button.nimi{background:var(--valik)}
+.sr .arv{color:var(--tuhm);font-variant-numeric:tabular-nums}
+.sr button.v{border:0;background:none;padding:2px 4px;color:var(--tuhm)}
+.sr input{flex:1;width:60px}
+#kast{flex:1;overflow:auto;min-width:0}
+table{border-collapse:collapse;width:100%}
+th,td{padding:2px 7px;text-align:left;border-bottom:1px solid var(--joon);vertical-align:top}
+thead th{position:sticky;top:0;background:var(--pind);z-index:1;white-space:nowrap}
+thead tr.f th{top:25px;padding:2px 3px;border-bottom:2px solid var(--joon)}
+thead tr.p th{height:25px;cursor:pointer;color:var(--rohk);font-weight:650;user-select:none}
+th[aria-sort=ascending]::after{content:" ▲"}th[aria-sort=descending]::after{content:" ▼"}
+tr.f input{width:100%;min-width:40px;padding:2px 5px;font-size:12px}
+td.n{color:var(--tuhm);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n.m::before{content:"● ";color:var(--hoiat)}
+tr.v td{background:var(--valik)}
+td input[type=checkbox],th input[type=checkbox]{width:16px;height:16px;accent-color:var(--rohk);margin:0}
+td.k{color:var(--tuhm);word-break:break-word;max-width:260px}
+td.h{max-width:200px;font-style:italic}
+.s{display:inline-block;background:var(--kiip);border-radius:9px;padding:0 7px;margin:1px 3px 1px 0;white-space:nowrap}
+.kf{color:var(--rohk);font-weight:600}.kk{color:var(--viga);font-weight:600}
+:focus-visible{outline:2px solid var(--rohk);outline-offset:1px}
+footer{border-top:1px solid var(--joon);background:var(--pind);padding:7px 12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer .g{display:flex;gap:5px;align-items:center}
+footer .r{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px solid var(--joon);border-radius:6px;padding:4px 8px}
+footer .r>b{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--tuhm)}
+footer input[type=text]{width:150px}
+#valitud{font-weight:650}
+details{position:relative}details>summary{list-style:none;cursor:pointer;padding:4px 9px;border:1px solid var(--joon);border-radius:6px;background:var(--pind)}
+details>summary::-webkit-details-marker{display:none}
+details>div{position:absolute;z-index:5;top:110%;left:0;background:var(--pind);border:1px solid var(--joon);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:3px;white-space:nowrap}
+details>div.abi{white-space:normal;width:320px}
+code{background:var(--kiip);padding:0 4px;border-radius:4px}
+td.e{cursor:cell}td.mm{box-shadow:inset 3px 0 0 var(--hoiat)}
+input.lahter{width:100%;min-width:110px;padding:1px 4px}
+</style><style id="peida"></style></head><body>
+<header>
+<div class="riba"><h1>Kontaktide koondtabel</h1><span id="olek">Laen…</span></div>
+<div class="riba">
+<button type="button" id="paneel" aria-pressed="true">Sildid</button>
+<input type="search" id="otsi" placeholder="Otsi kõigist veergudest" aria-label="Otsi kõigist veergudest">
+<select id="naita" aria-label="Näita"><option value="">Kõik read</option><option value="v">Ainult valitud</option><option value="m">Ainult muudetud</option><option value="o">Otsustamata (Kuhu tühi)</option></select>
+<button type="button" id="puhasta">Tühjenda filtrid</button>
+<details id="veerud"><summary>Veerud</summary><div id="veerukast"></div></details>
+<details><summary>Abi</summary><div class="abi">
+<span>Veeru pealkiri reastab. Pealkirja all olev lahter filtreerib seda veergu:</span>
+<span><code>tekst</code> sisaldab · <code>!tekst</code> ei sisalda · <code>=tekst</code> täpselt · <code>-</code> tühi · <code>*</code> täidetud · <code>a|b</code> üks või teine</span>
+<span>Valik jääb alles, kui filtrit muudad: filtreeri, vali kõik nähtavad, filtreeri uuesti, vali juurde. Shift + klõps valib vahemiku.</span>
+<span>All ribal tehtud muudatus kehtib kõigile valitud ridadele. Muudetud real on Nr ees täpp. Cmd+Z (Ctrl+Z) võtab viimase muudatuse tagasi.</span>
+<span>Eesnime, perenime, firmat ja ametit saab muuta lahtris: topeltklõps, kirjuta, Enter salvestab, Esc loobub, Tab viib järgmisse lahtrisse.</span>
+<span>Veerg „Märkusest“ näitab märkuse viit esimest sõna; hiirega peale minnes näed tervet märkust.</span>
+<span>Google'is ei muutu siit midagi. Muudatused salvestuvad andmebaasi sinu arvutis.</span></div></details>
+<button type="button" id="tagasi" disabled>Võta tagasi</button>
+<a id="eksport"><button type="button">Laadi korrastatud CSV</button></a>
+<a id="lihtne">Lihtne vaade</a>
+<span id="loend"></span></div>
+</header>
+<main>
+<aside id="sildid"><h2>Sildid</h2><div id="sildiloend"></div></aside>
+<div id="kast"><table><thead><tr class="p" id="pead"></tr><tr class="f" id="filtrid"></tr></thead><tbody id="keha"><tr><td colspan="15">Laen…</td></tr></tbody></table></div>
+</main>
+<footer>
+<span id="valitud">0 valitud</span>
+<span class="r" role="group" aria-label="Sildid"><b>Sildid</b>
+<span class="g"><input type="text" id="lisasilt" list="sildinimed" placeholder="Silt (olemasolev või uus)" aria-label="Lisatav silt"><datalist id="sildinimed"></datalist><button type="button" class="p" id="lisa">Lisa silt</button></span>
+<span class="g"><select id="eemsilt" aria-label="Eemaldatav silt"></select><button type="button" id="eemalda">Eemalda silt</button></span></span>
+<span class="r" role="group" aria-label="Kuhu"><b>Kuhu</b>
+<span class="g"><select id="kuhu" aria-label="Kuhu kuulub"><option value="era">era</option><option value="firma">firma</option><option value="mõlemad">mõlemad</option><option value="kustutada">kustutada</option><option value="">(tühi)</option></select>
+<input type="text" id="kfirma" list="firmanimed" placeholder="Milline firma" aria-label="Milline firma"><datalist id="firmanimed"></datalist><button type="button" id="maara">Määra</button></span></span>
+<span class="r" role="group" aria-label="Firma ja amet"><b>Väli</b>
+<span class="g"><select id="vali" aria-label="Muudetav väli"><option value="firma">Firma</option><option value="amet">Amet</option></select><input type="text" id="vv" placeholder="Uus väärtus (tühi kustutab)" aria-label="Uus väärtus"><button type="button" id="maarav">Määra väli</button></span></span>
+<button type="button" id="tyhjenda">Tühjenda valik</button>
+</footer>
+<script>
+"use strict";
+const T="__TOKEN__";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// k = veeru võti, m = lahtris muudetav
+const COLS=[{k:"nr",t:"Nr"},{k:"ees",t:"Eesnimi",m:1},{k:"pere",t:"Perenimi",m:1},{k:"vihje",t:"Märkusest"},{k:"firma",t:"Firma",m:1},{k:"amet",t:"Amet",m:1},{k:"epost",t:"E-post"},{k:"tel",t:"Telefon"},{k:"spv",t:"Sünnipäev"},{k:"sildid",t:"Sildid"},{k:"kuhu",t:"Kuhu"},{k:"kf",t:"Milline firma"},{k:"markus",t:"Märkus"}];
+const MV=COLS.filter(c=>c.m).map(c=>c.k);
+let R=[],nrIdx=new Map(),valik=new Set(),naha=[],sort={k:"ees",d:1},filt={},peidetud=new Set(["markus"]),viimane=-1;
+let ajalugu=[],muudan=null,must=new Set(),salvestan=false;
+const keha=$("keha");
+function olek(t,k){const o=$("olek");o.textContent=t;o.className=k||""}
+function sorditud(a){return [...new Set(a)].sort((x,y)=>x.localeCompare(y,"et",{sensitivity:"base"}))}
+function sig(r){return JSON.stringify([r.s,r.k,r.kf,MV.map(k=>k in r.m?r.m[k]:null)])}
+function muudetud(r){return sig(r)!==r.alg}
+function vihje(r){if(r.h===undefined){const w=String(r.v.markus||"").trim().split(/\s+/).filter(Boolean);r.h=w.slice(0,5).join(" ")+(w.length>5?" …":"")}return r.h}
+function vaartus(r,k){return k==="nr"?r.nr:k==="sildid"?r.s:k==="kuhu"?r.k:k==="kf"?r.kf:k==="vihje"?vihje(r):(k in r.m?r.m[k]:r.v[k])}
+function otsitekst(r){return r.q||(r.q=[...COLS.filter(c=>c.k!=="nr"&&c.k!=="vihje").map(c=>c.k==="sildid"?r.s.join(" "):vaartus(r,c.k)),String(r.v.tel).replace(/\D/g,"")].join(" ").toLowerCase())}
+function sobib(v,f,loendina){
+ return f.split("|").some(o=>{o=o.trim();if(!o)return false;
+  const loend=loendina?v:[String(v)],koos=loend.join(", ").toLowerCase();
+  if(o==="-")return !koos; if(o==="*")return !!koos;
+  if(o[0]==="!")return !koos.includes(o.slice(1).toLowerCase());
+  if(o[0]==="=")return loend.some(x=>x.toLowerCase()===o.slice(1).toLowerCase());
+  return koos.includes(o.toLowerCase())})}
+function arvuta(){
+ const q=$("otsi").value.trim().toLowerCase().split(/\s+/).filter(Boolean),n=$("naita").value,ff=Object.entries(filt).filter(e=>e[1].trim());
+ naha=R.filter(r=>{
+  if(n==="v"&&!valik.has(r.nr))return false;
+  if(n==="m"&&!muudetud(r))return false;
+  if(n==="o"&&r.k)return false;
+  if(q.length){const t=otsitekst(r);if(!q.every(s=>t.includes(s)))return false}
+  return ff.every(([k,f])=>sobib(vaartus(r,k),f,k==="sildid"))});
+ const k=sort.k,d=sort.d;
+ naha.sort((a,b)=>{let x=vaartus(a,k),y=vaartus(b,k);
+  if(k==="nr")return (x-y)*d;
+  if(k==="sildid"){x=x.join(", ");y=y.join(", ")}
+  x=String(x);y=String(y);if(!x!==!y)return x?-1:1;
+  return x.localeCompare(y,"et",{sensitivity:"base"})*d||a.nr-b.nr})}
+function rida(r){
+ const v=valik.has(r.nr);
+ let h='<tr data-n="'+r.nr+'"'+(v?' class="v"':"")+'><td><input type="checkbox"'+(v?" checked":"")+' aria-label="Vali rida '+r.nr+'"></td>';
+ for(const c of COLS){const k=c.k;
+  if(k==="nr")h+='<td class="c-nr n'+(muudetud(r)?" m":"")+'">'+r.nr+"</td>";
+  else if(k==="sildid")h+='<td class="c-sildid">'+r.s.map(s=>'<span class="s">'+esc(s)+"</span>").join("")+"</td>";
+  else if(k==="kuhu")h+='<td class="c-kuhu"><span class="'+(r.k==="firma"||r.k==="mõlemad"?"kf":r.k==="kustutada"?"kk":"")+'">'+esc(r.k)+"</span></td>";
+  else if(k==="vihje")h+='<td class="c-vihje k h" title="'+esc(r.v.markus||"")+'">'+esc(vihje(r))+"</td>";
+  else if(c.m)h+='<td class="c-'+k+" e"+(k in r.m?" mm":"")+(k==="amet"?" k":"")+'" data-k="'+k+'">'+esc(vaartus(r,k))+"</td>";
+  else h+='<td class="c-'+k+' k">'+esc(vaartus(r,k))+"</td>"}
+ return h+"</tr>"}
+function joonista(){
+ arvuta();muudan=null;
+ keha.innerHTML=naha.map(rida).join("")||'<tr><td colspan="15">Ühtegi rida ei vasta filtrile.</td></tr>';
+ document.querySelectorAll("#pead th[data-k]").forEach(t=>{if(t.dataset.k===sort.k)t.setAttribute("aria-sort",sort.d>0?"ascending":"descending");else t.removeAttribute("aria-sort")});
+ viimane=-1;loendid()}
+function joonistaRida(r){const tr=keha.querySelector('tr[data-n="'+r.nr+'"]');if(tr)tr.outerHTML=rida(r);loendid()}
+const valitudRead=()=>[...valik].map(n=>nrIdx.get(n)).filter(Boolean);
+function loendid(){
+ const nv=naha.filter(r=>valik.has(r.nr)).length;
+ $("loend").textContent=naha.length+" rida näha (kokku "+R.length+")";
+ $("valitud").textContent=valik.size+" valitud"+(nv!==valik.size?" ("+nv+" näha)":"");
+ const k=$("koik");if(k){k.checked=naha.length>0&&nv===naha.length;k.indeterminate=nv>0&&nv<naha.length}
+ const m=new Map();for(const r of valitudRead())for(const s of r.s)m.set(s,(m.get(s)||0)+1);
+ const e=$("eemsilt"),enne=e.value;
+ e.innerHTML=sorditud([...m.keys()]).map(s=>'<option value="'+esc(s)+'">'+esc(s)+" ("+m.get(s)+")</option>").join("")||'<option value="">(valitud ridadel silte ei ole)</option>';
+ if(m.has(enne))e.value=enne;
+ for(const id of ["lisa","eemalda","maara","maarav","tyhjenda"])$(id).disabled=!valik.size;
+ $("tagasi").disabled=!ajalugu.length}
+function sildipaneel(){
+ const m=new Map();let ilma=0;
+ for(const r of R){if(!r.s.length)ilma++;for(const s of r.s)m.set(s,(m.get(s)||0)+1)}
+ const nimed=sorditud([...m.keys()]),akt=(filt.sildid||"").trim();
+ $("sildinimed").innerHTML=nimed.map(s=>'<option value="'+esc(s)+'">').join("");
+ $("firmanimed").innerHTML=sorditud(R.flatMap(r=>[r.kf,vaartus(r,"firma")]).filter(Boolean)).map(s=>'<option value="'+esc(s)+'">').join("");
+ $("sildiloend").innerHTML='<div class="sr'+(akt==="-"?" a":"")+'"><button type="button" class="nimi" data-f="-">(sildita)</button><span class="arv">'+ilma+"</span></div>"+
+  nimed.map(s=>'<div class="sr'+(akt==="="+s?" a":"")+'" data-s="'+esc(s)+'"><button type="button" class="nimi" data-f="='+esc(s)+'" title="Näita selle sildiga ridu">'+esc(s)+'</button><span class="arv">'+m.get(s)+'</span><button type="button" class="v" data-t="nimeta" title="Nimeta ümber või liida teise sildiga" aria-label="Nimeta ümber: '+esc(s)+'">✎</button></div>').join("")}
+
+// ---------- muutmine ja salvestamine (andmebaasi sinu arvutis) ----------
+function norm(r){r.s=sorditud(r.s.map(s=>s.trim()).filter(Boolean));if(r.k!=="firma"&&r.k!=="mõlemad")r.kf="";r.kf=r.kf.trim();
+ const m={};for(const k of MV)if(k in r.m){const x=String(r.m[k]).trim();if(x!==r.v[k])m[k]=x}r.m=m}
+async function salvesta(){
+ if(salvestan)return;salvestan=true;
+ while(must.size){
+  const read={},nrid=[...must];must.clear();
+  for(const n of nrid){const r=nrIdx.get(n);read[r.voti]=muudetud(r)?{s:r.s,k:r.k,kf:r.kf,m:r.m}:null}
+  olek("Salvestan…");
+  try{const v=await fetch("/api/salvesta",{method:"POST",headers:{"X-Token":T,"Content-Type":"application/json"},body:JSON.stringify({read})});
+   if(!v.ok)throw new Error(await v.text())}
+  catch(e){nrid.forEach(n=>must.add(n));salvestan=false;olek("Salvestamine ebaõnnestus. Kas programm terminalis veel töötab? Proovin uuesti 5 sekundi pärast.","v");setTimeout(salvesta,5000);return}}
+ salvestan=false;olek("Kõik muudatused salvestatud ("+R.filter(muudetud).length+" muudetud rida)")}
+function muuda(read,fn,kerge){
+ const enne=[];
+ for(const r of read){const s0=r.s,k0=r.k,f0=r.kf,m0=r.m,a=sig(r);r.m={...m0};fn(r);norm(r);
+  if(sig(r)!==a){enne.push([r.nr,s0,k0,f0,m0]);r.q=null;must.add(r.nr)}else{r.s=s0;r.m=m0}}
+ if(!enne.length)return 0;
+ ajalugu.push(enne);if(ajalugu.length>50)ajalugu.shift();
+ if(kerge)joonistaRida(read[0]);else{joonista();sildipaneel()}
+ salvesta();return enne.length}
+function tagasi(){
+ const e=ajalugu.pop();if(!e)return;
+ for(const [nr,s,k,f,m] of e){const r=nrIdx.get(nr);r.s=s;r.k=k;r.kf=f;r.m=m;r.q=null;must.add(nr)}
+ joonista();sildipaneel();salvesta()}
+
+// ---------- sündmused ----------
+keha.addEventListener("click",e=>{
+ const tr=e.target.closest("tr[data-n]");if(!tr||e.target.type!=="checkbox")return;
+ const n=+tr.dataset.n,idx=naha.findIndex(r=>r.nr===n),on=e.target.checked;
+ if(e.shiftKey&&viimane>=0&&idx>=0){const a=Math.min(viimane,idx),b=Math.max(viimane,idx);
+  for(let j=a;j<=b;j++){on?valik.add(naha[j].nr):valik.delete(naha[j].nr)}
+  keha.querySelectorAll("tr[data-n]").forEach((t,j)=>{if(j>=a&&j<=b){t.className=on?"v":"";t.firstChild.firstChild.checked=on}})}
+ else{on?valik.add(n):valik.delete(n);tr.className=on?"v":""}
+ viimane=idx;loendid()});
+keha.addEventListener("dblclick",e=>{
+ const td=e.target.closest("td.e");if(!td||muudan)return;
+ const tr=td.closest("tr[data-n]"),r=tr&&nrIdx.get(+tr.dataset.n),k=td.dataset.k;if(!r)return;
+ const v0=String(vaartus(r,k)),inp=document.createElement("input");
+ inp.type="text";inp.value=v0;inp.className="lahter";
+ td.textContent="";td.appendChild(inp);muudan=inp;inp.focus();inp.select();
+ let valmis=false;
+ const lopp=salv=>{if(valmis)return;valmis=true;muudan=null;const v=inp.value;
+  if(!(salv&&v.trim()!==v0.trim()&&muuda([r],x=>{x.m[k]=v},true)))joonistaRida(r)};
+ inp.addEventListener("keydown",ev=>{
+  if(ev.key==="Enter"){ev.preventDefault();lopp(true)}
+  else if(ev.key==="Escape"){ev.preventDefault();lopp(false)}
+  else if(ev.key==="Tab"){ev.preventDefault();lopp(true);
+   const t2=keha.querySelector('tr[data-n="'+r.nr+'"]'),tds=t2?[...t2.querySelectorAll("td.e")]:[],j=tds.findIndex(t=>t.dataset.k===k)+(ev.shiftKey?-1:1);
+   if(tds[j])tds[j].dispatchEvent(new MouseEvent("dblclick",{bubbles:true}))}});
+ inp.addEventListener("blur",()=>lopp(true))});
+$("pead").addEventListener("click",e=>{
+ if(e.target.id==="koik"){const on=e.target.checked;for(const r of naha)on?valik.add(r.nr):valik.delete(r.nr);joonista();return}
+ const t=e.target.closest("th[data-k]");if(!t)return;const k=t.dataset.k;sort=sort.k===k?{k,d:-sort.d}:{k,d:1};joonista()});
+let viide=0;const hiljem=()=>{clearTimeout(viide);viide=setTimeout(()=>{joonista();sildipaneel()},180)};
+$("filtrid").addEventListener("input",e=>{if(e.target.dataset.k){filt[e.target.dataset.k]=e.target.value;hiljem()}});
+$("otsi").addEventListener("input",hiljem);$("naita").addEventListener("change",joonista);
+$("puhasta").addEventListener("click",()=>{filt={};$("otsi").value="";$("naita").value="";document.querySelectorAll("#filtrid input").forEach(x=>x.value="");joonista();sildipaneel()});
+$("paneel").addEventListener("click",()=>{const a=$("sildid");a.hidden=!a.hidden;$("paneel").setAttribute("aria-pressed",String(!a.hidden))});
+$("tyhjenda").addEventListener("click",()=>{valik.clear();joonista()});
+$("tagasi").addEventListener("click",tagasi);
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="z"&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();tagasi()}
+ if(e.key==="Escape")document.querySelectorAll("details[open]").forEach(d=>{d.open=false})});
+document.addEventListener("click",e=>{document.querySelectorAll("details[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})});
+$("lisa").addEventListener("click",()=>{const s=$("lisasilt").value.trim();if(!s){$("lisasilt").focus();return}muuda(valitudRead(),r=>{r.s=[...r.s,s]})});
+$("lisasilt").addEventListener("keydown",e=>{if(e.key==="Enter")$("lisa").click()});
+$("eemalda").addEventListener("click",()=>{const s=$("eemsilt").value;if(s)muuda(valitudRead(),r=>{r.s=r.s.filter(x=>x!==s)})});
+$("maara").addEventListener("click",()=>{const k=$("kuhu").value,f=$("kfirma").value.trim();muuda(valitudRead(),r=>{r.k=k;if(f)r.kf=f})});
+$("kfirma").addEventListener("keydown",e=>{if(e.key==="Enter")$("maara").click()});
+$("maarav").addEventListener("click",()=>{const k=$("vali").value,v=$("vv").value;muuda(valitudRead(),r=>{r.m[k]=v})});
+$("vv").addEventListener("keydown",e=>{if(e.key==="Enter")$("maarav").click()});
+function seaSildifilter(f){filt.sildid=f;const inp=document.querySelector('#filtrid input[data-k="sildid"]');if(inp)inp.value=f}
+$("sildiloend").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const sr=b.closest(".sr");
+ if(b.dataset.f!==undefined){seaSildifilter((filt.sildid||"")===b.dataset.f?"":b.dataset.f);joonista();sildipaneel();return}
+ if(b.dataset.t==="nimeta"){const s=sr.dataset.s;sr.innerHTML='<input type="text" value="'+esc(s)+'" aria-label="Uus nimi"><button type="button" data-t="ok">OK</button><button type="button" class="v" data-t="loobu" aria-label="Loobu">✕</button>';const i=sr.querySelector("input");i.focus();i.select();return}
+ if(b.dataset.t==="loobu"){sildipaneel();return}
+ if(b.dataset.t==="ok")nimeta(sr)});
+$("sildiloend").addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"){if(e.key==="Enter")nimeta(e.target.closest(".sr"));if(e.key==="Escape")sildipaneel()}});
+function nimeta(sr){
+ const vana=sr.dataset.s,uus=sr.querySelector("input").value.trim();
+ if(!uus||uus===vana){sildipaneel();return}
+ if((filt.sildid||"")==="="+vana)seaSildifilter("="+uus);
+ if(!muuda(R.filter(r=>r.s.includes(vana)),r=>{r.s=r.s.map(x=>x===vana?uus:x)}))sildipaneel()}
+function veerud(){
+ $("peida").textContent=[...peidetud].map(k=>".c-"+k+"{display:none}").join("");
+ try{localStorage.setItem("kontaktid-veerud",JSON.stringify([...peidetud]))}catch(e){}}
+$("veerukast").addEventListener("change",e=>{const k=e.target.dataset.k;e.target.checked?peidetud.delete(k):peidetud.add(k);veerud()});
+
+// ---------- algus ----------
+try{const p=JSON.parse(localStorage.getItem("kontaktid-veerud"));if(Array.isArray(p))peidetud=new Set(p.filter(k=>COLS.some(c=>c.k===k)))}catch(e){}
+$("pead").innerHTML='<th><input type="checkbox" id="koik" aria-label="Vali kõik nähtavad read"></th>'+COLS.map(c=>'<th class="c-'+c.k+'" data-k="'+c.k+'" title="Klõps sordib">'+c.t+"</th>").join("");
+$("filtrid").innerHTML="<th></th>"+COLS.map(c=>'<th class="c-'+c.k+'"><input type="text" data-k="'+c.k+'" aria-label="Filter: '+c.t+'" placeholder="filter"></th>').join("");
+$("veerukast").innerHTML=COLS.map(c=>'<label><input type="checkbox" data-k="'+c.k+'"'+(peidetud.has(c.k)?"":" checked")+"> "+c.t+"</label>").join("");
+veerud();
+$("eksport").href="/eksport.csv?t="+encodeURIComponent(T);$("lihtne").href="/lihtne?t="+encodeURIComponent(T);
+fetch("/api/kontaktid",{headers:{"X-Token":T}}).then(v=>{if(!v.ok)throw 0;return v.json()}).then(d=>{
+ R=d.map(a=>{const r={nr:a.nr,voti:a.voti,v:a.v,s:sorditud(a.gs),k:"",kf:"",m:{},q:null};r.alg=sig(r);
+  const x=a.seis;if(x){if(Array.isArray(x.s))r.s=sorditud(x.s);r.k=x.k||"";r.kf=x.kf||"";r.m=x.m||{}}return r});
+ nrIdx=new Map(R.map(r=>[r.nr,r]));joonista();sildipaneel();
+ olek("Valmis. Muudetud ridu: "+R.filter(muudetud).length)
+}).catch(()=>{keha.innerHTML='<tr><td colspan="15">Andmete laadimine ei õnnestunud. Kas programm terminalis töötab? Laadi leht uuesti.</td></tr>';olek("Viga","v")});
+</script></body></html>
